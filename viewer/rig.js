@@ -735,7 +735,9 @@ async function main() {
       const nv = clamp((by - headCenter[1]) / (faceH * 0.52), -1.2, 1.2);
       const cosU = Math.cos(clamp(nu, -1, 1) * Math.PI * 0.5);
       const cosV = Math.cos(clamp(nv, -1, 1) * Math.PI * 0.5);
-      const depth = cosU * cosV;
+      // Keep the skin's depth gradient shallow at the silhouette; yaw and
+      // pitch gradients add together at the diagonal extremes.
+      const depth = lerp(0.35, cosU * cosV, 0.45);
       // Cylindrical 3D surface turn!
       const dx = sinX * (0.048 * depth + 0.012);
       const dy = sinY * (0.038 * depth + 0.008) - Math.abs(sinX) * 0.005 * (1 - cosU);
@@ -745,6 +747,12 @@ async function main() {
         headCenter[0] + (bx - headCenter[0]) * farCompress + dx,
         by + dy
       ];
+    }
+
+    function featureProjection(center, depth) {
+      const [surfaceX, surfaceY] = faceSurfaceOffset(center[0], center[1]);
+      const dx = surfaceX - center[0], dy = surfaceY - center[1];
+      return (x, y) => transformHead(x + dx, y + dy, depth);
     }
 
     // 6. Face Base (Clean skin head with subtle cheek puff on Pout + blush shader!)
@@ -765,11 +773,13 @@ async function main() {
     }
 
     // Helper for eyes (Left = viewer's left, Right = viewer's right)
-    // Skull-locked zDepth (~0.18-0.21) keeps eyes glued naturally inside cheeks across full ±20° turns!
+    // Project each socket once. Bending the iris over the cheek's depth
+    // gradient stretches one pupil and pinches the other during yaw.
     function deformEyeGroup(side, center, openAmt, lashDropExact) {
       const sideSign = side === 'L' ? -1 : 1; // -1 = viewer left, +1 = viewer right
       // Far eye foreshortens subtly when head turns!
-      const eyeScaleX = 1.0 - clamp(sideSign * sinX, -0.5, 0.5) * 0.16;
+      const eyeScaleX = 1.0 - clamp(sideSign * sinX, -0.5, 0.5) * 0.08;
+      const projectEye = featureProjection(center, 0.19);
       const squashY = clamp(openAmt, 0.06, 1.12);
       // Lower eyelid stays anchored; upper eyelid descends smoothly to meet eye_closed at openAmt ≈ 0.14!
       const lowerAnchorY = center[1] - 0.017;
@@ -786,8 +796,7 @@ async function main() {
         sclera.deform((bx, by, lu, lv, cx, cy, out) => {
           let ex = center[0] + (bx - center[0]) * eyeScaleX;
           let ey = lowerAnchorY + (by - lowerAnchorY) * scY + gazeLidShift * (1.0 - lv) * 0.6;
-          const [fx, fy] = faceSurfaceOffset(ex, ey);
-          const [hx, hy] = transformHead(fx, fy, 0.18);
+          const [hx, hy] = projectEye(ex, ey);
           out[0] = hx; out[1] = hy;
         });
       }
@@ -795,7 +804,7 @@ async function main() {
       const iris = engine.layerMap.get(side === 'L' ? 'eye_left_iris' : 'eye_right_iris');
       if (iris) {
         // Comfortable anatomical gaze range (never clips harshly against corner stencil!)
-        const gx = state.gazeX * 0.0105;
+        const gx = state.gazeX * 0.0075;
         const gy = state.gazeY * 0.0072;
         const pScale = state.pupilScale;
         iris.deform((bx, by, lu, lv, cx, cy, out) => {
@@ -803,8 +812,7 @@ async function main() {
           let ey = center[1] + (by - center[1]) * pScale + gy;
           // Gentle downward follow only when eyelid presses down on iris
           if (squashY < 0.95) ey -= (0.95 - squashY) * 0.004;
-          const [fx, fy] = faceSurfaceOffset(ex, ey);
-          const [hx, hy] = transformHead(fx, fy, 0.19);
+          const [hx, hy] = projectEye(ex, ey);
           out[0] = hx; out[1] = hy;
         });
       }
@@ -815,8 +823,7 @@ async function main() {
         lidSkin.deform((bx, by, lu, lv, cx, cy, out) => {
           let ex = center[0] + (bx - center[0]) * eyeScaleX;
           let ey = by - upperDrop;
-          const [fx, fy] = faceSurfaceOffset(ex, ey);
-          const [hx, hy] = transformHead(fx, fy, 0.20);
+          const [hx, hy] = projectEye(ex, ey);
           out[0] = hx; out[1] = hy;
         });
       }
@@ -828,8 +835,7 @@ async function main() {
           // Subtle arch softening on half-lidded expressions
           const flatten = clamp(1.0 - squashY, 0, 0.45) * Math.sin(lu * Math.PI) * 0.0035;
           let ey = by - upperDrop - flatten;
-          const [fx, fy] = faceSurfaceOffset(ex, ey);
-          const [hx, hy] = transformHead(fx, fy, 0.21);
+          const [hx, hy] = projectEye(ex, ey);
           out[0] = hx; out[1] = hy;
         });
       }
@@ -841,8 +847,7 @@ async function main() {
         eyeClosed.deform((bx, by, lu, lv, cx, cy, out) => {
           let ex = center[0] + (bx - center[0]) * eyeScaleX;
           let ey = by - shutSettle;
-          const [fx, fy] = faceSurfaceOffset(ex, ey);
-          const [hx, hy] = transformHead(fx, fy, 0.21);
+          const [hx, hy] = projectEye(ex, ey);
           out[0] = hx; out[1] = hy;
         });
       }
@@ -856,6 +861,7 @@ async function main() {
       const browLayer = engine.layerMap.get(id);
       if (!browLayer) continue;
       const bCenter = sign < 0 ? browLCenter : browRCenter;
+      const projectBrow = featureProjection(bCenter, 0.22);
       const cx0 = bCenter[0];
       const cy0 = bCenter[1];
       const myEye = sign < 0 ? state.eyeL : state.eyeR;
@@ -879,9 +885,7 @@ async function main() {
         const sx = cx0 + (bx - cx0) * browScaleX;
         const sy = by + yOff + arch;
         let [px, py] = rotateAround(sx, sy, cx0, cy0 + yOff, ang);
-        const [fx, fy] = faceSurfaceOffset(px, py);
-        // Skull-locked zDepth = 0.22 so eyebrows NEVER detach or slide past the eyes during head turns!
-        const [hx, hy] = transformHead(fx, fy, 0.22);
+        const [hx, hy] = projectBrow(px, py);
         out[0] = hx; out[1] = hy;
       });
     }
