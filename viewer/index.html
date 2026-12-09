@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepSeek Live2D-Style Rig Viewer · Nano Banana 3 × Antigravity</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='24' font-size='24'>🐳</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage-bg" class="bg-deepsea"></div>
+    <canvas id="gl-canvas"></canvas>
+
+    <div id="thought-bubble">
+      <span class="dots">( • • • )</span> Thinking for <span id="think-sec">487</span>s…
+      <span class="sub">Server is busy. Please try again later.</span>
+    </div>
+
+    <div id="split-banner">
+      Nano Banana 3 Layer Decomposition · 2.5D Live Mesh Stack
+    </div>
+
+    <div id="top-bar">
+      <div class="brand-card">
+        <div>
+          <div class="brand-title">DeepSeek Live2D Rig Viewer</div>
+          <div class="brand-sub">Nano Banana 3 Parts × Antigravity WebGL2</div>
+        </div>
+        <div class="fps-pill"><strong id="fps-val">60</strong>FPS</div>
+      </div>
+
+      <div class="toolbar">
+        <button class="pill-btn active" id="btn-gaze">Drag Gaze</button>
+        <button class="pill-btn active" id="btn-blink">Auto Blink</button>
+        <button class="pill-btn active" id="btn-breath">Breathing</button>
+        <button class="pill-btn active" id="btn-physics">Physics</button>
+        <button class="pill-btn pink-active" id="btn-mesh">Show Mesh</button>
+        <button class="pill-btn pink-active" id="btn-split">Layer Split</button>
+        <button class="pill-btn" id="btn-bg">BG: Deep Sea</button>
+        <button class="pill-btn" id="btn-reset-view">Reset View</button>
+      </div>
+    </div>
+
+    <aside id="left-panel">
+      <div class="card">
+        <div class="card-head">Expressions</div>
+        <div class="btn-stack" id="expr-buttons">
+          <button class="action-btn active" data-expr="normal">Normal</button>
+          <button class="action-btn" data-expr="pout">Pout <span class="tag">ツン</span></button>
+          <button class="action-btn" data-expr="blush">Blush <span class="tag">照れ</span></button>
+          <button class="action-btn" data-expr="wink">Wink</button>
+          <button class="action-btn" data-expr="surprised">Surprised</button>
+          <button class="action-btn" data-expr="sleepy">Sleepy</button>
+          <button class="action-btn" data-expr="thinking">Thinking <span class="tag">487s</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">Motions</div>
+        <div class="btn-stack" id="motion-buttons">
+          <button class="action-btn" data-motion="nod">Nod</button>
+          <button class="action-btn" data-motion="tilt">Head Tilt</button>
+          <button class="action-btn" data-motion="talk">Talk</button>
+          <button class="action-btn" data-motion="breeze">Ocean Breeze</button>
+          <button class="action-btn" data-motion="bounce">Bounce</button>
+          <button class="action-btn" data-motion="tailwag">Tail Wag</button>
+        </div>
+      </div>
+
+      <div class="hint-box">
+        Click: Bounce · Drag: Gaze &amp; Head<br />
+        Right-Drag: Pan · Wheel: Zoom<br />
+        Keys: [E] Split · [M] Mesh · [R] Reset
+      </div>
+    </aside>
+
+    <aside id="right-panel">
+      <div class="panel-header">
+        <h2>Parameter Controls</h2>
+        <button class="mini-reset" id="btn-reset-params">Reset</button>
+      </div>
+
+      <div class="param-group">
+        <div class="group-title">HEAD ANGLE</div>
+        <div class="slider-row"><label>Head X (Yaw)</label><input type="range" id="p-headX" min="-30" max="30" step="0.5" value="0" /><span class="val" id="v-headX">0.0</span></div>
+        <div class="slider-row"><label>Head Y (Pitch)</label><input type="range" id="p-headY" min="-30" max="30" step="0.5" value="0" /><span class="val" id="v-headY">0.0</span></div>
+        <div class="slider-row"><label>Head Z (Roll)</label><input type="range" id="p-headZ" min="-25" max="25" step="0.5" value="0" /><span class="val" id="v-headZ">0.0</span></div>
+      </div>
+
+      <div class="param-group">
+        <div class="group-title">EYES &amp; FACE</div>
+        <div class="slider-row"><label>Left Eye Open</label><input type="range" id="p-eyeL" min="0" max="1" step="0.01" value="1" /><span class="val" id="v-eyeL">1.00</span></div>
+        <div class="slider-row"><label>Right Eye Open</label><input type="range" id="p-eyeR" min="0" max="1" step="0.01" value="1" /><span class="val" id="v-eyeR">1.00</span></div>
+        <div class="slider-row"><label>Gaze X</label><input type="range" id="p-gazeX" min="-1" max="1" step="0.01" value="0" /><span class="val" id="v-gazeX">0.00</span></div>
+        <div class="slider-row"><label>Gaze Y</label><input type="range" id="p-gazeY" min="-1" max="1" step="0.01" value="0" /><span class="val" id="v-gazeY">0.00</span></div>
+        <div class="slider-row"><label>Eyebrows</label><input type="range" id="p-brow" min="-1" max="1" step="0.01" value="0" /><span class="val" id="v-brow">0.00</span></div>
+        <div class="slider-row"><label>Mouth Open</label><input type="range" id="p-mouth" min="0" max="1" step="0.01" value="0" /><span class="val" id="v-mouth">0.00</span></div>
+        <div class="slider-row"><label>Cheek Blush</label><input type="range" id="p-blush" min="0" max="1" step="0.01" value="0.18" /><span class="val" id="v-blush">0.18</span></div>
+      </div>
+
+      <div class="param-group">
+        <div class="group-title">BODY &amp; PHYSICS</div>
+        <div class="slider-row"><label>Body X</label><input type="range" id="p-bodyX" min="-15" max="15" step="0.5" value="0" /><span class="val" id="v-bodyX">0.0</span></div>
+        <div class="slider-row"><label>Body Z</label><input type="range" id="p-bodyZ" min="-12" max="12" step="0.5" value="0" /><span class="val" id="v-bodyZ">0.0</span></div>
+        <div class="slider-row"><label>Breathing</label><input type="range" id="p-breath" min="0" max="1" step="0.01" value="0.45" /><span class="val" id="v-breath">0.45</span></div>
+        <div class="slider-row"><label>Physics Scale</label><input type="range" id="p-physScale" min="0" max="1.6" step="0.05" value="1" /><span class="val" id="v-physScale">1.00</span></div>
+        <div class="slider-row"><label>Hair Sway</label><input type="range" id="p-hairSway" min="0" max="1.5" step="0.05" value="0.7" /><span class="val" id="v-hairSway">0.70</span></div>
+        <div class="slider-row"><label>Tail Wag</label><input type="range" id="p-tailWag" min="0" max="1.5" step="0.05" value="0.55" /><span class="val" id="v-tailWag">0.55</span></div>
+        <div class="slider-row"><label>Wind</label><input type="range" id="p-wind" min="-1" max="1" step="0.02" value="0" /><span class="val" id="v-wind">0.00</span></div>
+      </div>
+
+      <div class="param-group">
+        <div class="group-title">PART LAYERS (NANO BANANA 3)</div>
+        <div id="layer-list"></div>
+      </div>
+    </aside>
+
+    <div id="loading">Loading Nano Banana 3 Live2D layers…</div>
+  </div>
+
+  <script type="module" src="rig.js"></script>
+</body>
+</html>
