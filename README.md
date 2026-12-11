@@ -20,6 +20,8 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000/viewer/index.html` in Chrome / Safari / Edge (WebGL2 enabled).
 
+> **Compatible External Player / 外部播放器兼容**: `assets/parts/rig_manifest.json` + the 25 RGBA PNGs can also be dropped straight into [LivLiv Player](https://github.com/livliv-dev/player)'s [browser importer](https://livliv-dev.github.io/player/example/import.html) (`@livliv-dev/player/import`, Apache-2.0) for audio/text lip sync, MediaPipe webcam face tracking, cheek-pinch physics, and `.livliv` export.
+
 ## Features / 核心特性
 
 - **25 Pixel-Locked Transparent RGBA Parts**: Whale tail, wavy back hair, maid dress & body, left/right whale-fin ears, maid headdress + bow, clean skin face base, per-eye sclera/iris/eyelid-skin/upper-lash/closed-eye layers, organic curved eyebrows, 4 mouth states (`closed` / `open` / `pout` / `surprised`), front bangs, and bouncy ahoge.
