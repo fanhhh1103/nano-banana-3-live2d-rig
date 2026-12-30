@@ -1,5 +1,7 @@
 # Nano Banana 3 × WebGL2 Live2D Rig Viewer
 
+[繁體中文](README.zh-TW.md)
+
 Zero-dependency real-time WebGL2 Live2D-style deformable mesh viewer & 25-part RGBA extraction pipeline, built end-to-end with **Nano Banana 3** (Google Flow, 2K, 0 credits) and **Antigravity** — featuring DeepSeek's whale-maid character (**大肥鱼**).
 
 用 **Nano Banana 3**（Google Flow 2K 零点数原位拆层与自动补全）配合 **Antigravity** 打造的零依赖 WebGL2 实时 Live2D 骨骼查看器与 25 部件透明提取脚本。
